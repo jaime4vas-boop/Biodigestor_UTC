@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemelo digital · Biodigestor PTAR-UTC</title><style>:root{--ink:#1b2321;--muted:#5e6a66;--bg:#f6f4ef;--dark:#12302e;--teal:#2e6f6a;--linea:#d6d0c3;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}.wrap{max-width:820px;margin:0 auto;padding:0 20px 56px}header{background:var(--dark);color:#f1eee7;padding:40px 0 34px;margin-bottom:28px}header .wrap{padding-bottom:0}h1{font-size:28px;margin:0 0 10px;font-weight:700}header p{margin:0;color:#adbfbb}h2{font-size:19px;margin:32px 0 10px}a{color:var(--teal)}.back{display:inline-block;margin-bottom:14px;font-size:14px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--linea);font-size:12px;letter-spacing:.6px;color:var(--teal);text-transform:uppercase}td{padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top}code{background:#eae6dd;padding:2px 6px;border-radius:4px;font-size:13.5px}pre{background:#12302e;color:#e8e6df;padding:16px 18px;border-radius:8px;overflow-x:auto;font-size:13.5px}pre code{background:none;color:inherit;padding:0}img{max-width:100%;height:auto;border:1px solid var(--linea);border-radius:8px;background:#fff;margin:8px 0}</style></head><body>
+<header><div class="wrap">
+<h1>Gemelo digital del biodigestor</h1>
+<p>Modelo de proceso y balance térmico en Python · BD-PTAR-UTC-600 v9</p>
+</div></header>
+<div class="wrap">
+<a class="back" href="../">← Volver al proyecto</a>
+
+<p>Reactor de mezcla completa con alimentación continua y cinética de primer orden,
+corregida por temperatura e inhibición por pH, más balance térmico de pérdidas por pared.</p>
+
+<pre><code>dS/dt = (S_in − S) / TRH − k_ef(T, pH) · S
+
+k_ef = k₃₅ · θ^(T−35) · I_pH        θ = 1,06
+I_pH = exp(−((pH − 7,0) / 0,6)²)</code></pre>
+
+<p>No se usó ADM1 a propósito: exige decenas de parámetros de calibración que este
+proyecto no puede sustentar mientras el lodo no esté caracterizado. Un modelo
+transparente que se defiende vale más que uno sofisticado sin datos.</p>
+
+<h2>Archivos</h2>
+<table>
+<tr><th>Archivo</th><th>Qué hace</th></tr>
+<tr><td><a href="parametros.py">parametros.py</a></td><td>Todos los valores de diseño en un solo sitio. Los supuestos están marcados</td></tr>
+<tr><td><a href="modelo.py">modelo.py</a></td><td>Cinética, estado estable, arranque transitorio y balance térmico</td></tr>
+<tr><td><a href="escenarios.py">escenarios.py</a></td><td>Corre los escenarios, imprime las tablas y genera las figuras</td></tr>
+<tr><td><a href="tablero.py">tablero.py</a></td><td>Tablero interactivo de Streamlit</td></tr>
+<tr><td><a href="capa_datos.py">capa_datos.py</a></td><td>Lectura de sensores y contraste medición contra modelo</td></tr>
+<tr><td><a href="estilo.py">estilo.py</a></td><td>Paleta y estilo de las gráficas</td></tr>
+<tr><td><a href="requirements.txt">requirements.txt</a></td><td>Dependencias</td></tr>
+<tr><td><a href="datos/plantilla_sensores.csv">datos/plantilla_sensores.csv</a></td><td>Plantilla donde el ESP32 escribirá las lecturas</td></tr>
+</table>
+
+<h2>Cómo se ejecuta</h2>
+<pre><code>pip install -r requirements.txt
+
+python3 escenarios.py      # tablas de validación y figuras
+python3 capa_datos.py      # estado de la capa de datos
+streamlit run tablero.py   # tablero interactivo</code></pre>
+
+<h2>Resultados</h2>
+<img src="salidas/01_arranque.png" alt="Arranque del reactor">
+<img src="salidas/02_temperatura.png" alt="Respuesta a la temperatura">
+<img src="salidas/03_balance_termico.png" alt="Balance térmico">
+<img src="salidas/04_trh.png" alt="Remoción frente al tiempo de retención">
+</div></body></html>

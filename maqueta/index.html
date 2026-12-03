@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta seccionada · Biodigestor PTAR-UTC</title><style>:root{--ink:#1b2321;--muted:#5e6a66;--bg:#f6f4ef;--dark:#12302e;--teal:#2e6f6a;--linea:#d6d0c3;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}.wrap{max-width:820px;margin:0 auto;padding:0 20px 56px}header{background:var(--dark);color:#f1eee7;padding:40px 0 34px;margin-bottom:28px}header .wrap{padding-bottom:0}h1{font-size:28px;margin:0 0 10px;font-weight:700}header p{margin:0;color:#adbfbb}h2{font-size:19px;margin:32px 0 10px}a{color:var(--teal)}.back{display:inline-block;margin-bottom:14px;font-size:14px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--linea);font-size:12px;letter-spacing:.6px;color:var(--teal);text-transform:uppercase}td{padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top}code{background:#eae6dd;padding:2px 6px;border-radius:4px;font-size:13.5px}pre{background:#12302e;color:#e8e6df;padding:16px 18px;border-radius:8px;overflow-x:auto;font-size:13.5px}pre code{background:none;color:inherit;padding:0}img{max-width:100%;height:auto;border:1px solid var(--linea);border-radius:8px;background:#fff;margin:8px 0}</style></head><body>
+<header><div class="wrap">
+<h1>Maqueta seccionada 1:10</h1>
+<p>Archivos STL listos para imprimir · BD-PTAR-UTC-600 v9</p>
+</div></header>
+<div class="wrap">
+<a class="back" href="../">← Volver al proyecto</a>
+
+<img src="vista_previa.png" alt="Las tres piezas de la maqueta">
+
+<p>Modelo cortado por la mitad para que se vea el interior. Tres piezas que encajan
+sin pegamento, pensadas para imprimirse en tres colores distintos.</p>
+
+<p><strong>Tamaño impreso:</strong> 124 × 43 × 144 mm (ancho × fondo × alto, incluidas
+las tuberías y los pies).</p>
+
+<h2>La geometría es la corregida</h2>
+<p>El informe heredado verificaba los 600 L tratando el tanque como cilindro recto, pero
+su propia tabla de cotas incluye un cono de descarga a 45°. Esta maqueta corrige esa
+incoherencia: con cono de 0,35 m y cuerpo cilíndrico de 1,00 m el volumen interno da
+600,0 L exactos, y la altura total pasa de 1,14 m a <strong>1,37 m</strong>.</p>
+
+<table>
+<tr><th></th><th>Maqueta</th><th>Objetivo</th></tr>
+<tr><td>Cono de descarga</td><td>71,9 L</td><td>—</td></tr>
+<tr><td>Cuerpo cilíndrico</td><td>528,1 L</td><td>—</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>600,0 L</strong></td><td>600 L</td></tr>
+<tr><td>Volumen útil</td><td>499,7 L</td><td>500 L</td></tr>
+<tr><td>Cámara de gas</td><td>100,3 L</td><td>100 L</td></tr>
+</table>
+
+<h2>Descargar</h2>
+<table>
+<tr><th>Archivo</th><th>Pieza</th><th>Filamento</th></tr>
+<tr><td><a href="01_carcasa.stl">01_carcasa.stl</a></td><td>Cuerpo, cono, techo, tuberías y pies</td><td>Gris o blanco</td></tr>
+<tr><td><a href="02_sedimento.stl">02_sedimento.stl</a></td><td>Lodo sedimentado en el cono</td><td>Café oscuro</td></tr>
+<tr><td><a href="03_liquido.stl">03_liquido.stl</a></td><td>Masa en digestión hasta 500 L</td><td>Ámbar o café claro</td></tr>
+<tr><td><a href="generar.py">generar.py</a></td><td>Genera los STL en otra escala</td><td>—</td></tr>
+<tr><td><a href="LEEME.md">LEEME.md</a></td><td>Guía completa de impresión y montaje</td><td>—</td></tr>
+</table>
+
+<h2>Orientación al imprimir</h2>
+<table>
+<tr><th>Pieza</th><th>Cómo</th></tr>
+<tr><td>Carcasa</td><td>Vertical, tal como viene. Soportes solo para las tuberías horizontales</td></tr>
+<tr><td>Sedimento</td><td><strong>Gíralo 180°</strong> para que la punta quede arriba. Sin soportes</td></tr>
+<tr><td>Líquido</td><td>Tal como viene, apoyado en su cara inferior. Sin soportes</td></tr>
+</table>
+
+<h2>Otras escalas</h2>
+<pre><code>python3 generar.py 1.5     # 186 × 64 × 216 mm
+python3 generar.py 2.0     # 248 × 86 × 288 mm</code></pre>
+<p>La versión 2.0 supera el eje Z de la mayoría de impresoras de escritorio. La 1.5
+entra en Ender 3, Prusa MK4 y Bambu P1S.</p>
+</div></body></html>

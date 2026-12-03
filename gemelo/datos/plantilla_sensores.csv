@@ -1,0 +1,2 @@
+marca_tiempo,TT_01_temperatura_c,QT_01_ph,PI_01_presion_mbar,FQ_01_biogas_l_dia,AT_01_ch4_pct,AT_01_h2s_ppm,nota
+2026-01-01T06:00:00,,,,,,,plantilla: una fila por lectura del ESP32

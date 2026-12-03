@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biodigestor PTAR-UTC · Proyecto Tecnológico G03</title>
+<style>
+  :root{--ink:#1b2321;--muted:#5e6a66;--bg:#f6f4ef;--bg2:#eae6dd;
+        --dark:#12302e;--acento:#c06f24;--teal:#2e6f6a;--linea:#d6d0c3;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px 64px;}
+  header{background:var(--dark);color:#f1eee7;padding:52px 0 44px;margin-bottom:34px;}
+  header .wrap{padding-bottom:0;}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:2.5px;color:#e0a263;
+    text-transform:uppercase;margin:0 0 14px;}
+  h1{font-size:34px;line-height:1.18;margin:0 0 14px;font-weight:700;}
+  header p{margin:0;color:#adbfbb;font-size:17px;max-width:640px;}
+  h2{font-size:21px;margin:38px 0 12px;font-weight:700;}
+  h3{font-size:16px;margin:0 0 6px;font-weight:700;}
+  p{margin:0 0 14px;}
+  a{color:var(--teal);}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:16px;margin:22px 0 10px;}
+  .card{background:#fff;border:1px solid var(--linea);border-radius:12px;
+    padding:22px;display:flex;flex-direction:column;text-decoration:none;color:inherit;}
+  .card:hover{border-color:var(--teal);}
+  .card .k{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--acento);
+    text-transform:uppercase;margin-bottom:9px;}
+  .card p{font-size:14.5px;color:var(--muted);margin:0;}
+  .card.main{background:var(--acento);border-color:var(--acento);color:#fff;}
+  .card.main .k{color:#ffe3c4;}
+  .card.main p{color:#ffeedd;}
+  .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:10px;
+    overflow:hidden;margin:18px 0;}
+  .cifra{background:#fff;padding:18px 20px;}
+  .cifra .n{font-size:27px;font-weight:700;line-height:1.1;color:var(--dark);}
+  .cifra .d{font-size:12.5px;color:var(--muted);margin-top:5px;}
+  table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14.5px;}
+  th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--linea);
+    font-size:12px;letter-spacing:.6px;color:var(--teal);text-transform:uppercase;}
+  td{padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top;}
+  img{max-width:100%;height:auto;border:1px solid var(--linea);border-radius:8px;
+    background:#fff;display:block;margin:8px 0 4px;}
+  figcaption{font-size:13px;color:var(--muted);margin-bottom:20px;}
+  figure{margin:0;}
+  .aviso{background:var(--bg2);border-left:3px solid var(--acento);
+    padding:14px 18px;font-size:14.5px;margin:20px 0;}
+  footer{border-top:1px solid var(--linea);margin-top:44px;padding-top:20px;
+    font-size:13px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <p class="eyebrow">Universidad Técnica de Cotopaxi · Ingeniería Industrial</p>
+  <h1>Biodigestor anaerobio de lodos<br>PTAR-UTC</h1>
+  <p>Rediseño y validación por simulación de un prototipo de 600 L para los lodos
+     de la planta de tratamiento de aguas residuales del campus. Proyecto Tecnológico,
+     Grupo G03.</p>
+</div></header>
+
+<div class="wrap">
+
+<h2>Explora el proyecto</h2>
+<div class="cards">
+  <a class="card main" href="scada.html">
+    <div class="k">Interactivo</div>
+    <h3>Sistema SCADA →</h3>
+    <p>Mueve la temperatura, el pH y el aislamiento, y mira cómo responde el reactor.
+       Los datos los genera el modelo dinámico.</p>
+  </a>
+  <a class="card" href="gemelo/">
+    <div class="k">Código</div>
+    <h3>Gemelo digital →</h3>
+    <p>Modelo de proceso y balance térmico en Python. Reproducible y documentado.</p>
+  </a>
+  <a class="card" href="maqueta/">
+    <div class="k">Fabricación</div>
+    <h3>Maqueta 3D →</h3>
+    <p>Archivos STL de la maqueta seccionada, en la geometría corregida.</p>
+  </a>
+</div>
+
+<h2>Los números del rediseño</h2>
+<div class="cifras">
+  <div class="cifra"><div class="n">44</div><div class="d">criterios técnicos auditados</div></div>
+  <div class="cifra"><div class="n">28</div><div class="d">observaciones por corregir</div></div>
+  <div class="cifra"><div class="n">−22 %</div><div class="d">producción real frente a la calculada</div></div>
+  <div class="cifra"><div class="n">15×</div><div class="d">déficit térmico sin aislamiento</div></div>
+</div>
+
+<h2>Qué encontramos</h2>
+<p>El proyecto no parte de cero: audita un diseño existente que nunca fue construido
+   ni verificado. El diagnóstico arrojó 28 observaciones, tres de ellas críticas.</p>
+
+<table>
+<tr><th>Hallazgo</th><th>En el diseño heredado</th><th>Corregido</th></tr>
+<tr><td>Volumen y geometría</td>
+    <td>Verifica 600 L como cilindro recto, pero acota un cono de 45°</td>
+    <td>Con el cono, la altura debe pasar de 1,14 m a 1,37 m</td></tr>
+<tr><td>Presión de diseño</td>
+    <td>Alivio a 1,5 bar junto a manómetro de 0–60 mbar</td>
+    <td>Sistema de baja presión; un tanque de HDPE no es recipiente a presión</td></tr>
+<tr><td>Producción de biogás</td>
+    <td>Declara 80 % de sólidos volátiles pero sustituye 0,18</td>
+    <td>Falta el término de sólidos totales en la ecuación</td></tr>
+<tr><td>Régimen térmico</td>
+    <td>Declara 30–40 °C sin sistema que los mantenga</td>
+    <td>Solo se sostiene con 50 mm de aislamiento o más</td></tr>
+</table>
+
+<figure>
+  <img src="imagenes/02_temperatura.png" alt="Producción de biogás frente a la temperatura de operación">
+  <figcaption>Sin control térmico, la producción cae a la mitad de lo calculado.</figcaption>
+</figure>
+
+<figure>
+  <img src="imagenes/03_balance_termico.png" alt="Balance energético según el aislamiento">
+  <figcaption>Calentar el reactor a 35 °C sin aislar cuesta quince veces la energía que produce.</figcaption>
+</figure>
+
+<div class="aviso">
+  <strong>Alcance.</strong> Este proyecto entrega un diseño verificado, no un equipo
+  operando. No se construyó el prototipo, no se realizaron ensayos de laboratorio y
+  el digestato no está autorizado para uso agrícola: requiere caracterización conforme
+  a la regulación de lodos de la ARCA. Todos los valores de proceso son supuestos de
+  diseño mientras el lodo no esté caracterizado.
+</div>
+
+<h2>La maqueta</h2>
+<figure>
+  <img src="imagenes/maqueta.png" alt="Las tres piezas de la maqueta seccionada">
+  <figcaption>Maqueta seccionada a escala 1:10. Las tres piezas dan 600 L exactos
+    en la geometría corregida.</figcaption>
+</figure>
+
+<footer>
+  Grupo G03 · Ingeniería Industrial · Universidad Técnica de Cotopaxi · 2026<br>
+  Contenido bajo licencia CC BY 4.0. Código y archivos disponibles en el repositorio.
+</footer>
+
+</div>
+</body>
+</html>

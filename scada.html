@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCADA BD-PTAR-UTC-600 · Biodigestor PTAR-UTC</title>
+<style>
+  :root{
+    --fondo:#d4d4d0;--panel:#e6e6e3;--panel2:#dcdcd8;--borde:#a9a9a4;--linea:#bdbdb8;
+    --tinta:#1e2320;--tinta2:#5b615d;--alta:#a8332a;--media:#9a6a10;--acento:#3a5a78;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--fondo);color:var(--tinta);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;}
+  .marco{max-width:1560px;margin:0 auto;padding:12px;}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--borde);padding:10px 14px;}
+  header h1{font-size:15px;font-weight:700;margin:0;letter-spacing:.3px;}
+  .tag{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--tinta2);}
+  .sim{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .banda{background:#c9b47a;color:#2b2415;font-size:11px;font-weight:700;
+    letter-spacing:1px;padding:4px 10px;border:1px solid #a89560;}
+  .reloj{font-family:ui-monospace,Consolas,monospace;font-size:13px;}
+  button{font:inherit;font-size:12px;background:var(--panel2);color:var(--tinta);
+    border:1px solid var(--borde);padding:5px 12px;cursor:pointer;}
+  button:hover{background:#cfcfca;}
+  button[aria-pressed="true"]{background:var(--acento);color:#fff;border-color:#2c4760;}
+  select{font:inherit;font-size:12px;background:var(--panel2);border:1px solid var(--borde);
+    padding:4px 6px;color:var(--tinta);}
+  .caja{background:var(--panel);border:1px solid var(--borde);margin-top:12px;}
+  .caja > h2{font-size:11px;font-weight:700;letter-spacing:1.2px;margin:0;padding:7px 12px;
+    border-bottom:1px solid var(--borde);color:var(--tinta2);background:var(--panel2);}
+  .cuerpo{padding:10px 12px;}
+  .tres{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.2fr);
+    gap:12px;margin-top:12px;}
+  @media (max-width:1100px){ .tres{grid-template-columns:1fr;} }
+  .caja.m0{margin-top:0;}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--borde);}
+  .kpi{background:var(--panel);padding:10px 12px;}
+  .kpi .n{font-family:ui-monospace,Consolas,monospace;font-size:23px;font-weight:600;line-height:1.1;}
+  .kpi .u{font-size:10px;color:var(--tinta2);margin-top:3px;letter-spacing:.4px;}
+  .kpi .c{font-size:10.5px;color:var(--tinta2);margin-top:4px;}
+  table{width:100%;border-collapse:collapse;}
+  th{font-size:10px;letter-spacing:.8px;color:var(--tinta2);text-align:left;padding:5px 8px;
+    border-bottom:1px solid var(--borde);font-weight:700;}
+  td{font-size:12px;padding:5px 8px;border-bottom:1px solid var(--linea);}
+  td.mono{font-family:ui-monospace,Consolas,monospace;}
+  tr.a-alta td{color:var(--alta);font-weight:600;}
+  tr.a-media td{color:var(--media);}
+  .vacio{padding:14px 12px;font-size:12px;color:var(--tinta2);}
+  .ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px;}
+  .c1 label{display:block;font-size:11px;color:var(--tinta2);letter-spacing:.5px;margin-bottom:3px;}
+  .c1 .v{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;float:right;}
+  input[type=range]{width:100%;accent-color:var(--acento);margin:2px 0 0;}
+  .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+  .fila span.et{font-size:11px;color:var(--tinta2);letter-spacing:.5px;}
+  .nota{font-size:11px;color:var(--tinta2);line-height:1.5;padding:9px 12px;border-top:1px solid var(--linea);}
+  canvas{width:100%;height:96px;display:block;}
+
+  /* ---- sinóptico isométrico ---- */
+  #lienzo{background:radial-gradient(ellipse at 50% 8%, #efece4 0%, #d9d6cc 90%);
+    border:1px solid var(--borde);overflow-x:auto;}
+  #lienzo svg{display:block;width:100%;height:auto;min-width:1080px;}
+  .lbl{font-size:12.5px;fill:#2a2a2a;font-weight:600;}
+  .sm{font-size:10.5px;fill:#5c584e;}
+  .sec{font-size:12.5px;fill:#8a6a3c;font-weight:700;}
+  .tg{font-size:11px;fill:#2a2a2a;font-weight:700;}
+  .vl{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;fill:#111;}
+  .burb{fill:#eef3f5;opacity:.75;animation:sube 3s ease-in infinite;}
+  @keyframes sube{0%{transform:translateY(0) scale(.5);opacity:0}
+    12%{opacity:.85}88%{opacity:.4}100%{transform:translateY(-160px) scale(1.2);opacity:0}}
+  #agit{transform-origin:460px 340px;animation:giro 2.6s linear infinite;}
+  @keyframes giro{to{transform:rotate(360deg)}}
+  #agit.off{animation-play-state:paused;opacity:.25;}
+  .burbujas.off .burb{animation-play-state:paused;opacity:.15;}
+</style>
+</head>
+<body>
+<div class="marco">
+
+<header>
+  <div>
+    <h1>SCADA — Biodigestor anaerobio de lodos</h1>
+    <div class="tag">BD-PTAR-UTC-600 v9 · PTAR Universidad Técnica de Cotopaxi · Grupo G03</div>
+  </div>
+  <div class="sim">
+    <span class="banda">DATOS SIMULADOS</span>
+    <span class="reloj" id="reloj">día 0,00</span>
+    <button id="play" aria-pressed="true">Pausar</button>
+    <select id="vel">
+      <option value="15">×15 min/s</option><option value="60">×1 h/s</option>
+      <option value="240" selected>×4 h/s</option><option value="720">×12 h/s</option>
+    </select>
+    <button id="reset">Reiniciar</button>
+  </div>
+</header>
+
+<section class="caja">
+  <h2>SINÓPTICO DE PROCESO · VISTA ISOMÉTRICA CON INSTRUMENTACIÓN</h2>
+  <div id="lienzo">
+<svg viewBox="0 0 1380 730" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Sinóptico isométrico del biodigestor con instrumentación en vivo">
+<defs>
+  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#f2f2ef"/><stop offset="30%" stop-color="#dadad6"/>
+    <stop offset="55%" stop-color="#b8b8b3"/><stop offset="100%" stop-color="#8c8c87"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#eeeeea"/><stop offset="100%" stop-color="#c4c4bf"/></linearGradient>
+  <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8e8e4"/><stop offset="100%" stop-color="#b0b0ab"/></linearGradient>
+  <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d0d0cc"/><stop offset="100%" stop-color="#96968f"/></linearGradient>
+  <linearGradient id="g5" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e6e6e2"/><stop offset="45%" stop-color="#c0c0bb"/>
+    <stop offset="100%" stop-color="#8a8a85"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f2f2ef"/><stop offset="50%" stop-color="#adadaa"/>
+    <stop offset="100%" stop-color="#6e6e6a"/></linearGradient>
+  <linearGradient id="gt" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cfd9e2"/><stop offset="35%" stop-color="#aebecd"/>
+    <stop offset="70%" stop-color="#8ea3b7"/><stop offset="100%" stop-color="#6d8299"/></linearGradient>
+  <radialGradient id="gtt" cx="40%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#dde6ee"/><stop offset="100%" stop-color="#8599ad"/></radialGradient>
+  <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#c2a370"/><stop offset="100%" stop-color="#6f5228"/></linearGradient>
+  <clipPath id="cBody"><path d="M320,255 A140,46 0 0,0 600,255 L600,432 A140,46 0 0,1 320,432 Z"/></clipPath>
+  <clipPath id="cCone"><path d="M320,432 A140,46 0 0,0 600,432 L470,645 A18,7 0 0,1 434,645 Z"/></clipPath>
+  <clipPath id="cTank"><rect x="1200" y="230" width="80" height="145" rx="27"/></clipPath>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+    orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#8a6a3c" stroke-width="1.6"/></marker>
+  <marker id="dn" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M1 1L5 9L9 1" fill="none" stroke="#eef3f5" stroke-width="1.6"/></marker>
+</defs>
+
+<ellipse cx="465" cy="672" rx="190" ry="20" fill="#000" opacity="0.13"/>
+
+<!-- cono de sedimentación -->
+<path d="M320,432 A140,46 0 0,0 600,432 L470,645 A18,7 0 0,1 434,645 Z" fill="url(#g5)" stroke="#4a4a46" stroke-width="1.5"/>
+<g clip-path="url(#cCone)">
+  <rect x="300" y="432" width="320" height="230" fill="#c8c8c3" opacity="0.35"/>
+  <path d="M330,470 A130,32 0 0,0 590,470 L470,620 A16,6 0 0,1 440,620 Z" fill="url(#gb)" opacity="0.75"/>
+  <path d="M355,520 A100,22 0 0,0 545,520 L470,610 A14,5 0 0,1 445,610 Z" fill="#4a3620" opacity="0.85"/>
+  <line x1="400" y1="460" x2="415" y2="560" stroke="#eef3f5" stroke-width="1.3" opacity="0.45" marker-end="url(#dn)"/>
+  <line x1="470" y1="460" x2="465" y2="580" stroke="#eef3f5" stroke-width="1.3" opacity="0.45" marker-end="url(#dn)"/>
+  <line x1="530" y1="460" x2="510" y2="560" stroke="#eef3f5" stroke-width="1.3" opacity="0.45" marker-end="url(#dn)"/>
+</g>
+<path d="M320,432 A140,46 0 0,0 600,432 L470,645 A18,7 0 0,1 434,645 Z" fill="none" stroke="#4a4a46" stroke-width="1.5"/>
+<ellipse cx="452" cy="645" rx="18" ry="7" fill="#9a9a95" stroke="#4a4a46" stroke-width="1.2"/>
+<rect x="440" y="648" width="24" height="14" fill="url(#gp)" stroke="#3a3a36" stroke-width="1.1"/>
+<circle cx="452" cy="678" r="10" fill="url(#gp)" stroke="#3a3a36" stroke-width="1.1"/>
+<line x1="440" y1="688" x2="464" y2="688" stroke="#3a3a36" stroke-width="2"/>
+<text class="tg" x="480" y="684">V-05</text><text class="sm" x="480" y="697">Purga de lodo</text>
+<text class="sm" x="452" y="600" text-anchor="middle" fill="#f4f2ec">Lodo sedimentado</text>
+
+<!-- cuerpo cilíndrico -->
+<path d="M320,255 L320,432 A140,46 0 0,0 600,432 L600,255" fill="url(#g1)" stroke="#4a4a46" stroke-width="1.6"/>
+<g clip-path="url(#cBody)">
+  <rect x="310" y="255" width="300" height="55" fill="#dfe6e8" opacity="0.6"/>
+  <rect x="310" y="310" width="300" height="16" fill="#c2a370" opacity="0.7"/>
+  <rect x="310" y="326" width="300" height="199" fill="url(#gb)" opacity="0.72"/>
+  <g class="burbujas" id="burbujas">
+    <circle class="burb" cx="345" cy="510" r="4.5" style="animation-delay:0s"/>
+    <circle class="burb" cx="375" cy="500" r="4" style="animation-delay:.9s"/>
+    <circle class="burb" cx="405" cy="515" r="5" style="animation-delay:1.6s"/>
+    <circle class="burb" cx="435" cy="495" r="4" style="animation-delay:.3s"/>
+    <circle class="burb" cx="465" cy="510" r="5.5" style="animation-delay:2.2s"/>
+    <circle class="burb" cx="495" cy="498" r="4" style="animation-delay:1.1s"/>
+    <circle class="burb" cx="525" cy="505" r="4.5" style="animation-delay:1.9s"/>
+    <circle class="burb" cx="555" cy="490" r="4" style="animation-delay:.6s"/>
+    <circle class="burb" cx="365" cy="430" r="4" style="animation-delay:1.3s"/>
+    <circle class="burb" cx="420" cy="415" r="4.5" style="animation-delay:.4s"/>
+    <circle class="burb" cx="470" cy="430" r="4" style="animation-delay:2s"/>
+    <circle class="burb" cx="520" cy="410" r="4.5" style="animation-delay:1s"/>
+  </g>
+</g>
+<text class="sm" x="460" y="298" text-anchor="middle">Cámara de biogás</text>
+<text class="sm" x="460" y="322" text-anchor="middle" fill="#4a3620">Capa de espuma</text>
+<ellipse cx="460" cy="255" rx="140" ry="46" fill="url(#g2)" stroke="#4a4a46" stroke-width="1.5" opacity="0.9"/>
+<g id="agit" opacity="0.45">
+  <line x1="460" y1="270" x2="460" y2="420" stroke="#4a4a46" stroke-width="2" stroke-dasharray="3 3"/>
+  <line x1="430" y1="380" x2="490" y2="380" stroke="#4a4a46" stroke-width="2" stroke-dasharray="3 3"/>
+</g>
+<text class="sm" x="398" y="400" text-anchor="middle" fill="#f4f2ec">Digestión anaerobia</text>
+<text class="sm" x="398" y="414" text-anchor="middle" fill="#f4f2ec" id="t-cond">30-40 °C · pH 6,8-7,2</text>
+
+<!-- techo y torre -->
+<path d="M460,140 L320,255 A140,46 0 0,0 460,301 Z" fill="url(#g3)" stroke="#4a4a46" stroke-width="1.4"/>
+<path d="M460,140 L460,301 A140,46 0 0,0 600,255 Z" fill="url(#g4)" stroke="#4a4a46" stroke-width="1.4"/>
+<ellipse cx="460" cy="163" rx="26" ry="9" fill="#c8c8c3" stroke="#4a4a46" stroke-width="1.2" opacity="0.9"/>
+<line x1="434" y1="163" x2="434" y2="100" stroke="#4a4a46" stroke-width="1.3"/>
+<line x1="486" y1="163" x2="486" y2="100" stroke="#4a4a46" stroke-width="1.3"/>
+<rect x="434" y="100" width="52" height="63" fill="#dcdcd8" opacity="0.55"/>
+<ellipse cx="460" cy="100" rx="26" ry="9" fill="#eeeeea" stroke="#4a4a46" stroke-width="1.2"/>
+<ellipse cx="460" cy="90" rx="15" ry="5" fill="url(#gp)" stroke="#3a3a36" stroke-width="1.1"/>
+<path d="M460,85 L460,58" stroke="#5c5c58" stroke-width="2" stroke-linecap="round"/>
+<circle cx="460" cy="132" r="14" fill="#dfe9ec" stroke="#3a3a36" stroke-width="2"/>
+<circle cx="460" cy="132" r="8" fill="#c6d8dd" stroke="#3a3a36" stroke-width="1.1"/>
+<text class="lbl" x="318" y="118" text-anchor="middle">Mirilla de inspección</text>
+<line x1="378" y1="123" x2="444" y2="131" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+
+<!-- salida de digestato (izquierda) -->
+<path d="M320,280 L260,265" stroke="url(#gp)" stroke-width="18" stroke-linecap="round"/>
+<circle cx="256" cy="264" r="10" fill="url(#gp)" stroke="#3a3a36" stroke-width="1.2"/>
+<line x1="245" y1="272" x2="267" y2="272" stroke="#3a3a36" stroke-width="2"/>
+<text class="tg" x="256" y="248" text-anchor="middle">V-06</text>
+<path d="M256,274 L200,290 L165,300" fill="none" stroke="url(#gp)" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<circle r="3.6" fill="#8a6a3c"><animateMotion dur="2.4s" repeatCount="indefinite" path="M256,274 L200,290 L165,300"/></circle>
+<rect x="105" y="255" width="95" height="60" rx="6" fill="#f5eee0" stroke="#8a6a3c" stroke-width="1.4"/>
+<rect x="105" y="284" width="95" height="31" fill="#dcc79a" opacity="0.85"/>
+<ellipse cx="152" cy="255" rx="47" ry="8" fill="#f8f2e6" stroke="#8a6a3c" stroke-width="1.2"/>
+<text class="lbl" x="152" y="340" text-anchor="middle" fill="#8a6a3c">Recolección de</text>
+<text class="lbl" x="152" y="355" text-anchor="middle" fill="#8a6a3c">sobrenadante</text>
+
+<!-- entrada (derecha) -->
+<path d="M600,280 L660,265" stroke="url(#gp)" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="664" cy="264" rx="5" ry="7" fill="#d8d8d4" stroke="#3a3a36" stroke-width="1" transform="rotate(-18 664 264)"/>
+<path d="M800,245 L662,264" fill="none" stroke="#8a6a3c" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#ar)">
+  <animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1s" repeatCount="indefinite"/></path>
+<circle r="4" fill="#8a6a3c"><animateMotion dur="1.6s" repeatCount="indefinite" path="M800,245 L665,263"/></circle>
+<text class="lbl" x="806" y="232">Entrada de lodo PTAR</text>
+<text class="sm" x="806" y="247" id="t-ent">lodo + agua 1:3 · 16,7 L/día</text>
+
+<!-- salida de digestato líquido V-03 -->
+<path d="M600,345 L655,332" stroke="url(#gp)" stroke-width="14" stroke-linecap="round"/>
+<path d="M655,332 Q680,326 682,352 L684,372" fill="none" stroke="url(#gp)" stroke-width="14" stroke-linecap="round"/>
+<circle cx="686" cy="380" r="11" fill="url(#gp)" stroke="#3a3a36" stroke-width="1.2"/>
+<line x1="675" y1="390" x2="697" y2="390" stroke="#3a3a36" stroke-width="2.2"/>
+<text class="tg" x="705" y="384">V-03</text>
+<path d="M686,391 L686,440 L720,470 L747,500" fill="none" stroke="url(#gp)" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+<circle r="3.4" fill="#5e7d3d"><animateMotion dur="2.3s" repeatCount="indefinite" path="M686,391 L686,440 L720,470 L747,500"/></circle>
+<rect x="700" y="500" width="95" height="72" rx="6" fill="#eef1e6" stroke="#5e7d3d" stroke-width="1.4"/>
+<rect x="700" y="537" width="95" height="35" fill="#c7d9ab" opacity="0.85"/>
+<ellipse cx="747" cy="500" rx="47" ry="8" fill="#f4f6ee" stroke="#5e7d3d" stroke-width="1.2"/>
+<text class="lbl" x="705" y="415" fill="#5e7d3d">Salida de digestato</text>
+<text class="lbl" x="747" y="593" text-anchor="middle" fill="#5e7d3d">Recolección de digestato</text>
+
+<!-- línea de biogás -->
+<path d="M460,58 L460,30 L1160,30 L1160,95" fill="none" stroke="url(#gp)" stroke-width="5" stroke-linecap="round"/>
+<circle r="3.4" fill="#c8942f"><animateMotion dur="1.9s" repeatCount="indefinite" path="M460,58 L460,30 L1160,30 L1160,95"/></circle>
+<circle r="3.4" fill="#c8942f"><animateMotion dur="1.9s" repeatCount="indefinite" begin=".6s" path="M460,58 L460,30 L1160,30 L1160,95"/></circle>
+<circle r="3.4" fill="#c8942f"><animateMotion dur="1.9s" repeatCount="indefinite" begin="1.2s" path="M460,58 L460,30 L1160,30 L1160,95"/></circle>
+<polygon points="660,22 676,22 668,32" fill="#2a3750" stroke="#3a3a36" stroke-width="1"/>
+<polygon points="660,38 676,38 668,32" fill="#2a3750" stroke="#3a3a36" stroke-width="1"/>
+<text class="tg" x="668" y="14" text-anchor="middle">V-02</text>
+<rect x="1130" y="95" width="60" height="42" rx="5" fill="#e2e2de" stroke="#3a3a36" stroke-width="1.2"/>
+<text class="tg" x="1160" y="112" text-anchor="middle">F-01</text>
+<text class="sm" x="1160" y="125" text-anchor="middle">Filtro H₂S</text>
+<path d="M1160,137 L1160,150" stroke="url(#gp)" stroke-width="5" stroke-linecap="round"/>
+<rect x="1130" y="150" width="60" height="42" rx="5" fill="#e2e2de" stroke="#3a3a36" stroke-width="1.2"/>
+<text class="tg" x="1160" y="167" text-anchor="middle">F-02</text>
+<text class="sm" x="1160" y="180" text-anchor="middle">Gel sílice</text>
+<path d="M1160,192 L1160,215 L1220,230" fill="none" stroke="url(#gp)" stroke-width="5" stroke-linecap="round"/>
+<circle r="3" fill="#c8942f"><animateMotion dur="1.3s" repeatCount="indefinite" path="M1160,192 L1160,215 L1220,230"/></circle>
+
+<!-- gasómetro -->
+<rect x="1200" y="230" width="80" height="145" rx="27" fill="url(#gt)" stroke="#4d6782" stroke-width="1.3"/>
+<g clip-path="url(#cTank)"><rect id="nivelGas" x="1200" y="360" width="80" height="15" fill="#5b7fa6" opacity="0.85"/></g>
+<ellipse cx="1240" cy="230" rx="40" ry="11" fill="url(#gtt)" stroke="#4d6782" stroke-width="1"/>
+<ellipse cx="1240" cy="375" rx="40" ry="11" fill="#7d93aa" stroke="#4d6782" stroke-width="1"/>
+<circle cx="1240" cy="206" r="8" fill="url(#gp)" stroke="#3a3a36" stroke-width="1"/>
+<text class="lbl" x="1240" y="400" text-anchor="middle">Gasómetro</text>
+<path d="M1240,409 L1240,432" stroke="url(#gp)" stroke-width="8" stroke-linecap="round"/>
+<polygon points="1232,432 1248,432 1240,442" fill="#2a3750" stroke="#3a3a36" stroke-width="1"/>
+<polygon points="1232,448 1248,448 1240,442" fill="#2a3750" stroke="#3a3a36" stroke-width="1"/>
+<text class="tg" x="1258" y="440">V-04</text>
+<text class="lbl" x="1240" y="472" text-anchor="middle">Entrega para uso térmico</text>
+<text class="sm" x="1240" y="486" text-anchor="middle" id="t-cons">consumo 240 L/día</text>
+
+<!-- ======= instrumentos en vivo ======= -->
+<g id="b-TT01"><circle cx="150" cy="470" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="150" y="464" text-anchor="middle">TT-01</text>
+  <text class="vl" x="150" y="481" text-anchor="middle" id="v-TT01">—</text></g>
+<line x1="177" y1="468" x2="322" y2="455" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="150" y="508" text-anchor="middle">Temperatura °C · PT100</text>
+
+<g id="b-QT01"><circle cx="150" cy="560" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="150" y="554" text-anchor="middle">QT-01</text>
+  <text class="vl" x="150" y="571" text-anchor="middle" id="v-QT01">—</text></g>
+<line x1="177" y1="556" x2="322" y2="505" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="150" y="598" text-anchor="middle">pH-metro digital</text>
+
+<g id="b-AG02"><circle cx="672" cy="455" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="672" y="449" text-anchor="middle">AG-02</text>
+  <text class="vl" x="672" y="466" text-anchor="middle" id="v-AG02">—</text></g>
+<line x1="645" y1="450" x2="492" y2="392" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="672" y="493" text-anchor="middle">Agitador · 60 RPM</text>
+
+<g id="b-PI01"><circle cx="582" cy="100" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="582" y="94" text-anchor="middle">PI-01</text>
+  <text class="vl" x="582" y="111" text-anchor="middle" id="v-PI01">—</text></g>
+<line x1="566" y1="86" x2="500" y2="42" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="582" y="140" text-anchor="middle">Presión del domo</text>
+<text class="sm" x="582" y="153" text-anchor="middle">mbar · 0-60</text>
+
+<g id="b-AT01"><circle cx="840" cy="62" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="840" y="56" text-anchor="middle">AT-01</text>
+  <text class="vl" x="840" y="73" text-anchor="middle" id="v-AT01">—</text></g>
+<line x1="840" y1="35" x2="840" y2="30" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="840" y="102" text-anchor="middle">% CH₄ · supuesto, sin ensayo</text>
+
+<g id="b-FQ01"><circle cx="1050" cy="100" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="1050" y="94" text-anchor="middle">FQ-01</text>
+  <text class="vl" x="1050" y="111" text-anchor="middle" id="v-FQ01">—</text></g>
+<line x1="1050" y1="76" x2="1050" y2="30" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="1050" y="140" text-anchor="middle">Biogás L/día</text>
+
+<g id="b-PI02"><circle cx="1330" cy="300" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="1330" y="294" text-anchor="middle">PI-02</text>
+  <text class="vl" x="1330" y="311" text-anchor="middle" id="v-PI02">—</text></g>
+<line x1="1303" y1="298" x2="1281" y2="295" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="1330" y="340" text-anchor="middle">Gasómetro mbar</text>
+
+<g id="b-LI01"><circle cx="890" cy="540" r="27" fill="#f4f2ec" stroke="#6c716e" stroke-width="1.3"/>
+  <text class="tg" x="890" y="534" text-anchor="middle">LI-01</text>
+  <text class="vl" x="890" y="551" text-anchor="middle" id="v-LI01">—</text></g>
+<line x1="863" y1="538" x2="797" y2="532" stroke="#5c5c58" stroke-width="1" stroke-dasharray="2 2"/>
+<text class="sm" x="890" y="570" text-anchor="middle">Nivel de digestato · %</text>
+
+<text class="sec" x="24" y="30">Vista isométrica · instrumentación en línea</text>
+<text class="sm" x="24" y="48" id="t-origen">valores generados por el modelo BD-PTAR-UTC-600 v9</text>
+</svg>
+  </div>
+</section>
+
+<div class="tres">
+  <section class="caja m0">
+    <h2>INDICADORES</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kBio">—</div><div class="u">BIOGÁS · L/día</div><div class="c" id="kBioC">—</div></div>
+      <div class="kpi"><div class="n" id="kRem">—</div><div class="u">REMOCIÓN SV · %</div><div class="c" id="kRemC">—</div></div>
+      <div class="kpi"><div class="n" id="kGlp">—</div><div class="u">GLP EQUIV · kg/día</div><div class="c" id="kGlpC">—</div></div>
+      <div class="kpi"><div class="n" id="kBal">—</div><div class="u">BALANCE TÉRMICO · MJ/día</div><div class="c" id="kBalC">—</div></div>
+    </div>
+  </section>
+
+  <section class="caja m0">
+    <h2>TENDENCIAS · 30 DÍAS SIMULADOS</h2>
+    <div class="cuerpo">
+      <div style="font-size:11px;color:var(--tinta2);margin-bottom:1px">TT-01 · temperatura (°C)</div>
+      <canvas id="cT" width="520" height="96"></canvas>
+      <div style="font-size:11px;color:var(--tinta2);margin:8px 0 1px">FQ-01 · biogás (L/día)</div>
+      <canvas id="cQ" width="520" height="96"></canvas>
+    </div>
+  </section>
+
+  <section class="caja m0">
+    <h2>ALARMAS ACTIVAS</h2>
+    <div id="alarmas"><div class="vacio">Sin alarmas activas.</div></div>
+    <div class="nota">El SCADA registra y avisa. No sustituye a los dispositivos independientes
+      de seguridad: la válvula de alivio, el antirretorno de llama y la detección de fugas son
+      hardware y deben actuar aunque este sistema esté caído.</div>
+  </section>
+</div>
+
+<section class="caja">
+  <h2>CONTROLES DE SIMULACIÓN</h2>
+  <div class="cuerpo">
+    <div class="ctrl">
+      <div class="c1"><label>Temperatura ambiente <span class="v" id="vTa">14,0 °C</span></label>
+        <input type="range" id="sTa" min="0" max="30" step="0.5" value="14"></div>
+      <div class="c1"><label>pH del sustrato <span class="v" id="vPh">7,00</span></label>
+        <input type="range" id="sPh" min="5.5" max="8.5" step="0.05" value="7"></div>
+      <div class="c1"><label>Carga de lodo <span class="v" id="vQ">4,17 kg/día</span></label>
+        <input type="range" id="sQ" min="1" max="10" step="0.1" value="4.17"></div>
+      <div class="c1"><label>Consumo V-04 <span class="v" id="vC">240 L/día</span></label>
+        <input type="range" id="sC" min="0" max="500" step="10" value="240"></div>
+    </div>
+    <div class="fila">
+      <span class="et">AISLAMIENTO</span>
+      <button class="ais" data-mm="0" aria-pressed="true">sin aislar</button>
+      <button class="ais" data-mm="25">25 mm</button>
+      <button class="ais" data-mm="50">50 mm</button>
+      <button class="ais" data-mm="100">100 mm</button>
+      <span style="width:12px"></span>
+      <span class="et">CALEFACCIÓN</span><button id="cal" aria-pressed="false">apagada</button>
+      <span style="width:12px"></span>
+      <span class="et">AGITADOR AG-02</span><button id="agb" aria-pressed="true">en marcha</button>
+    </div>
+  </div>
+  <div class="nota"><strong>Origen de los datos:</strong> ningún valor proviene de un sensor.
+    Los genera el modelo dinámico BD-PTAR-UTC-600 v9 —reactor de mezcla completa con cinética de
+    primer orden corregida por temperatura y pH, más balance térmico de pérdidas por pared—
+    ejecutándose en esta página. Es una puesta en marcha virtual: la interfaz y la lógica de
+    alarmas se validan contra un simulador antes de que exista el reactor. El día que el ESP32
+    publique lecturas reales, cambia la fuente de datos y esta pantalla sigue igual.</div>
+</section>
+
+</div>
+
+<script>
+const P={V_REACTOR:500,V_GAS:100,D:0.82,H:1.14,ESP:0.010,DIL:3,ST:0.225,SV_ST:0.80,
+  K35:0.12,THETA:1.06,Y:0.25,FCH4:0.60,TRH:30,PH_OPT:7.0,PH_W:0.6,
+  K_HDPE:0.45,K_AIS:0.025,H_INT:500,H_EXT:15,PCI_CH4:35.8,PCI_GLP:46.0,
+  QCAL:1000,MC:500*4186,P_ALIVIO:55,P_ATM:1013};
+const AREA=Math.PI*P.D*P.H+2*Math.PI*(P.D/2)**2;
+const fT=T=>Math.pow(P.THETA,T-35);
+const fPh=p=>Math.exp(-Math.pow((p-P.PH_OPT)/P.PH_W,2));
+const kEf=(T,p,mez)=>P.K35*fT(T)*fPh(p)*(mez?1:0.65);
+const uG=mm=>1/(1/P.H_INT+P.ESP/P.K_HDPE+(mm>0?(mm/1000)/P.K_AIS:0)+1/P.H_EXT);
+
+const $=id=>document.getElementById(id);
+const sTa=$('sTa'),sPh=$('sPh'),sQ=$('sQ'),sC=$('sC'),cal=$('cal'),agb=$('agb'),
+      vel=$('vel'),play=$('play'),reloj=$('reloj');
+let S={},corriendo=true,ultimo=0;
+
+function E(){return{Ta:+sTa.value,ph:+sPh.value,carga:+sQ.value,consumo:+sC.value,
+  mm:+document.querySelector('.ais[aria-pressed="true"]').dataset.mm,
+  cal:cal.getAttribute('aria-pressed')==='true',
+  mez:agb.getAttribute('aria-pressed')==='true',
+  get caudal(){return this.carga*(1+P.DIL);},
+  get svDia(){return this.carga*P.ST*P.SV_ST*1000;},
+  get sIn(){return this.svDia/this.caudal;}};}
+
+function reiniciar(){const e=E();const k=kEf(e.Ta,e.ph,e.mez);
+  S={t:0,T:e.Ta,S:e.sIn/(1+k*P.TRH),P:12,nivel:35,hist:[]};}
+
+function paso(dt){const e=E(),k=kEf(S.T,e.ph,e.mez);
+  S.S+=((e.sIn-S.S)/P.TRH-k*S.S)*dt; if(S.S<0)S.S=0;
+  const UA=uG(e.mm)*AREA, Q=e.cal?P.QCAL:0;
+  S.T+=((Q-UA*(S.T-e.Ta))/P.MC)*dt*86400;
+  const ch4=P.Y*k*S.S*P.V_REACTOR, bio=ch4/P.FCH4;
+  S.P+=((bio-e.consumo)*dt/P.V_GAS)*P.P_ATM;
+  if(S.P>P.P_ALIVIO)S.P=P.P_ALIVIO; if(S.P<0)S.P=0;
+  S.nivel+=e.caudal*dt/0.95; if(S.nivel>100){S.nivel=12;}
+  S.t+=dt; S.hist.push({t:S.t,T:S.T,bio});
+  while(S.hist.length&&S.t-S.hist[0].t>30)S.hist.shift();
+  return{k,ch4,bio,UA,e};}
+
+function D(r){const rem=r.e.sIn>0?(r.e.sIn-S.S)/r.e.sIn:0;
+  const en=(r.ch4/1000)*P.PCI_CH4, glp=en/P.PCI_GLP;
+  const req=r.UA*Math.max(S.T-r.e.Ta,0)*86400/1e6;
+  return{rem,en,glp,req,bal:en-req};}
+
+function alarmas(r,d){const a=[],add=(t,x,p)=>a.push({tag:t,d:x,p});
+  if(S.T<25)add('TT-01','Temperatura bajo 25 °C · digestión psicrofílica','alta');
+  else if(S.T<30)add('TT-01','Temperatura fuera del rango mesofílico','media');
+  if(S.T>43)add('TT-01','Temperatura sobre 43 °C · riesgo de inhibición','alta');
+  else if(S.T>40)add('TT-01','Temperatura sobre el rango de diseño','media');
+  const p=r.e.ph;
+  if(p<6.5)add('QT-01','pH bajo 6,5 · acidificación del reactor','alta');
+  else if(p<6.8)add('QT-01','pH bajo el rango metanogénico','media');
+  if(p>7.6)add('QT-01','pH sobre 7,6 · inhibición por amoníaco','alta');
+  else if(p>7.2)add('QT-01','pH sobre el rango de diseño','media');
+  if(S.P>=P.P_ALIVIO)add('PI-01','Presión en alivio · se está venteando metano','alta');
+  else if(S.P>40)add('PI-01','Presión del domo alta','media');
+  if(S.P<3)add('PI-01','Presión muy baja · consumo mayor que la producción','media');
+  if(S.P>=P.P_ALIVIO)add('PI-02','Gasómetro al límite de presión','media');
+  if(r.bio<150)add('FQ-01','Producción bajo 150 L/día','media');
+  if(!r.e.mez)add('AG-02','Agitador detenido · riesgo de costra y mezcla incompleta','media');
+  if(S.nivel>90)add('LI-01','Nivel alto de digestato · drenar recipiente','media');
+  if(d.bal<0&&r.e.cal)add('—','El calor requerido supera la energía del biogás','media');
+  const st=(r.e.carga*P.ST)/r.e.caudal*100;
+  if(st<8||st>12)add('—',`Sólidos totales en ${st.toFixed(1)} % · fuera de 8-12 %`,'media');
+  return a;}
+
+function sinoptico(r,d,al){
+  const act=t=>al.find(x=>x.tag===t);
+  const pon=(tag,val)=>{const a=act(tag),c=a?(a.p==='alta'?'#a8332a':'#9a6a10'):'#6c716e';
+    const g=$('b-'+tag.replace('-','')), v=$('v-'+tag.replace('-',''));
+    if(!g||!v)return; v.textContent=val;
+    const cir=g.querySelector('circle');
+    cir.setAttribute('stroke',c); cir.setAttribute('stroke-width',a?3:1.3);
+    cir.setAttribute('fill',a?(a.p==='alta'?'#f6e9e7':'#f7f0e0'):'#f4f2ec');
+    v.setAttribute('fill',a?c:'#111');};
+  pon('TT-01',S.T.toFixed(1)); pon('QT-01',r.e.ph.toFixed(2));
+  pon('PI-01',S.P.toFixed(0));  pon('PI-02',Math.max(0,S.P-2).toFixed(0));
+  pon('AT-01',(P.FCH4*100).toFixed(0)+'%'); pon('FQ-01',r.bio.toFixed(0));
+  pon('AG-02',r.e.mez?'60':'0'); pon('LI-01',S.nivel.toFixed(0)+'%');
+  $('agit').classList.toggle('off',!r.e.mez);
+  $('burbujas').classList.toggle('off',r.bio<40);
+  const h=Math.max(4,Math.min(145,S.P/P.P_ALIVIO*145));
+  const n=$('nivelGas'); n.setAttribute('y',375-h); n.setAttribute('height',h);
+  $('t-cond').textContent=S.T.toFixed(1)+' °C · pH '+r.e.ph.toFixed(2);
+  $('t-ent').textContent='lodo + agua 1:3 · '+r.e.caudal.toFixed(1)+' L/día';
+  $('t-cons').textContent='consumo '+r.e.consumo+' L/día';}
+
+function traza(id,clave,min,max,ref){const c=$(id),g=c.getContext('2d'),W=c.width,H=c.height;
+  g.clearRect(0,0,W,H); g.fillStyle='#f2f2ef'; g.fillRect(0,0,W,H);
+  g.strokeStyle='#d8d8d3'; g.lineWidth=1;
+  for(let i=1;i<4;i++){const y=H*i/4;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  const y=H-(ref-min)/(max-min)*H; g.strokeStyle='#a9a9a4'; g.setLineDash([4,3]);
+  g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.setLineDash([]);
+  const h=S.hist;
+  if(h.length>1){const t0=h[0].t,sp=Math.max(h[h.length-1].t-t0,1e-6);
+    g.strokeStyle='#3a5a78'; g.lineWidth=2; g.beginPath();
+    h.forEach((p,i)=>{const x=(p.t-t0)/sp*W;
+      const yy=H-(Math.min(Math.max(p[clave],min),max)-min)/(max-min)*H;
+      i?g.lineTo(x,yy):g.moveTo(x,yy);}); g.stroke();}
+  g.fillStyle='#5b615d'; g.font='10px ui-monospace,monospace';
+  g.fillText(max.toFixed(0),4,11); g.fillText(min.toFixed(0),4,H-4);}
+
+function pintar(r,d,al){
+  reloj.textContent='día '+S.t.toFixed(2);
+  const f=(x,n=0)=>x.toLocaleString('es-EC',{minimumFractionDigits:n,maximumFractionDigits:n});
+  $('kBio').textContent=f(r.bio);
+  $('kBioC').textContent=(r.bio/313-1>=0?'+':'')+f((r.bio/313-1)*100)+' % frente al diseño';
+  $('kRem').textContent=f(d.rem*100,1);
+  $('kRemC').textContent='salida '+f(S.S,1)+' g SV/L';
+  $('kGlp').textContent=f(d.glp,3);
+  $('kGlpC').textContent=f(d.glp*365,0)+' kg al año';
+  $('kBal').textContent=(d.bal>=0?'+':'')+f(d.bal,1);
+  $('kBalC').textContent='produce '+f(d.en,1)+' · requiere '+f(d.req,1);
+  $('kBal').style.color=d.bal<0?'var(--alta)':'#111';
+  traza('cT','T',0,45,35); traza('cQ','bio',0,350,313);
+  const cont=$('alarmas');
+  if(!al.length){cont.innerHTML='<div class="vacio">Sin alarmas activas.</div>';}
+  else{const o={alta:0,media:1}; al.sort((x,y)=>o[x.p]-o[y.p]);
+    cont.innerHTML='<table><tr><th>TAG</th><th>DESCRIPCIÓN</th><th>PRI.</th></tr>'+
+      al.map(x=>`<tr class="a-${x.p}"><td class="mono">${x.tag}</td><td>${x.d}</td>`+
+      `<td>${x.p==='alta'?'ALTA':'MEDIA'}</td></tr>`).join('')+'</table>';}
+  sinoptico(r,d,al);}
+
+function etiquetas(){
+  $('vTa').textContent=(+sTa.value).toFixed(1).replace('.',',')+' °C';
+  $('vPh').textContent=(+sPh.value).toFixed(2).replace('.',',');
+  $('vQ').textContent=(+sQ.value).toFixed(2).replace('.',',')+' kg/día';
+  $('vC').textContent=sC.value+' L/día';}
+[sTa,sPh,sQ,sC].forEach(s=>s.addEventListener('input',etiquetas));
+document.querySelectorAll('.ais').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.ais').forEach(o=>o.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');}));
+cal.addEventListener('click',()=>{const on=cal.getAttribute('aria-pressed')==='true';
+  cal.setAttribute('aria-pressed',String(!on)); cal.textContent=!on?'encendida':'apagada';});
+agb.addEventListener('click',()=>{const on=agb.getAttribute('aria-pressed')==='true';
+  agb.setAttribute('aria-pressed',String(!on)); agb.textContent=!on?'en marcha':'detenido';});
+play.addEventListener('click',()=>{corriendo=!corriendo;
+  play.setAttribute('aria-pressed',String(corriendo));
+  play.textContent=corriendo?'Pausar':'Reanudar';});
+$('reset').addEventListener('click',()=>{reiniciar();});
+
+function tick(ahora){
+  const dtR=ultimo?Math.min((ahora-ultimo)/1000,0.5):0; ultimo=ahora;
+  if(corriendo&&dtR>0){const dias=dtR*(+vel.value)/1440;
+    const n=Math.max(1,Math.ceil(dias/0.02));
+    for(let i=0;i<n;i++)paso(dias/n);}
+  const r=paso(0),d=D(r),al=alarmas(r,d); pintar(r,d,al);
+  requestAnimationFrame(tick);}
+etiquetas(); reiniciar(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
