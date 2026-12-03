@@ -6,8 +6,8 @@ Cotopaxi.
 
 **Proyecto Tecnológico · Grupo G03 · Ingeniería Industrial · UTC · 2026**
 
-🔗 **[Abrir el SCADA interactivo](https://TUUSUARIO.github.io/biodigestor-utc/scada.html)**
- · [Portada del proyecto](https://TUUSUARIO.github.io/biodigestor-utc/)
+🔗 **[Abrir el SCADA interactivo](https://jaime4vas-boop.github.io/Biodigestor_utc/scada.html)**
+ · [Portada del proyecto](https://jaime4vas-boop.io/Biodigestor_utc/)
 
 > Reemplaza `TUUSUARIO` por tu usuario de GitHub en estos dos enlaces.
 
